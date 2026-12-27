@@ -417,6 +417,7 @@ function renderError(stats) {
 }
 
 function onKeyDown(e) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return; // leave browser/OS shortcuts (reload, zoom...) alone
   if (e.key === 'Enter') {
     e.preventDefault();
     state.engine.handleChar('\n');
