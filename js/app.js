@@ -40,7 +40,7 @@ const sfx = {
   key: () => tone(880, 0.04, 'square', 0.02),
   error: () => tone(140, 0.18, 'sawtooth', 0.06),
   drillDone: () => { tone(523, 0.12); setTimeout(() => tone(659, 0.12), 120); setTimeout(() => tone(784, 0.2), 240); },
-  honk: () => { tone(440, 0.35, 'sawtooth', 0.05); tone(554, 0.35, 'sawtooth', 0.04); },
+  transform: () => [90, 130, 110, 180, 240, 200, 330, 440].forEach((f, i) => setTimeout(() => tone(f, 0.14, 'sawtooth', 0.04), i * 110)),
   fanfare: () => { [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => tone(f, 0.35), i * 150)); },
 };
 
@@ -172,12 +172,46 @@ document.getElementById('mute-toggle').addEventListener('click', (e) => {
 });
 
 function enterLevelSelect() {
-  document.getElementById('greeting').textContent = `Hi, ${state.progress.playerName}! Pick a level:`;
+  document.getElementById('greeting').textContent = `Pilot ${state.progress.playerName}, pick a level:`;
   renderLevelSelect();
   showScreen('levels');
 }
 
+// ---------- Robots (js/transformers.js) ----------
+// The car turns apart and the robot's pieces fly together. Replacing the markup replays it.
+function showMorph(containerId, bot, stage) {
+  const car = `<img class="morph-car" src="${svgUrl(vehicleSvg(bot))}" alt="">`;
+  document.getElementById(containerId).innerHTML = stage
+    ? car + robotSvg(bot, stage)
+    : `<img class="morph-arrive" src="${svgUrl(vehicleSvg(bot))}" alt="${BOTS[bot].name}">`;
+  if (stage) sfx.transform();
+}
+
+function renderHangar() {
+  const hangar = document.getElementById('hangar');
+  hangar.innerHTML = '';
+  BOTS.forEach(({ name }, bot) => {
+    const stage = earnedStage(bot, state.progress.unlockedIndex);
+    const known = stage !== null;
+    const card = document.createElement('button');
+    card.className = 'bot-card' + (known ? '' : ' unknown');
+    card.disabled = !known;
+    const art = stage ? robotSvg(bot, stage) : vehicleSvg(bot);
+    card.innerHTML = `<img src="${svgUrl(art)}" alt="">
+      <strong>${known ? name : '???'}</strong>
+      <span>${known ? FORMS[stage] : 'Pass a review'}</span>`;
+    if (known) card.addEventListener('click', () => {
+      document.getElementById('hangar-title').textContent = `${name}: ${FORMS[stage]}`;
+      showOverlay('overlay-hangar');
+      showMorph('hangar-morph', bot, stage);
+    });
+    hangar.appendChild(card);
+  });
+}
+document.getElementById('hangar-close').addEventListener('click', () => hideOverlay('overlay-hangar'));
+
 function renderLevelSelect() {
+  renderHangar();
   const grid = document.getElementById('level-grid');
   grid.innerHTML = '';
   LEVELS.forEach((level, i) => {
@@ -218,6 +252,9 @@ function enterLessonIntro(levelIndex) {
   document.getElementById('intro-finger-tips').innerHTML = newChars
     .map(c => `<li class="finger-${(FINGER_LABELS[c] || '').split(' ')[1]}"><kbd>${displayChar(c)}</kbd>${FINGER_LABELS[c] || ''}</li>`)
     .join('');
+  const reward = rewardFor(levelIndex);
+  document.getElementById('intro-reward').textContent =
+    `Finish to unlock: ${BOTS[reward.bot].name} ${FORMS[reward.stage]}` + (reward.newBot ? ' + a new robot!' : '');
   showScreen('lesson-intro'); // must run before layout — hands measure key positions via getBoundingClientRect
   document.getElementById('intro-coach').textContent = '';
   if (newChars.length) startDemo(newChars);
@@ -276,6 +313,9 @@ function beginDrills(levelIndex) {
   state.currentLevelIndex = levelIndex;
   state.currentDrillIndex = 0;
   showScreen('game');
+  const { bot, stage } = rewardFor(levelIndex);
+  document.getElementById('vehicle-car').src = svgUrl(vehicleSvg(bot));
+  document.getElementById('vehicle-robot').src = svgUrl(robotSvg(bot, stage));
   loadDrill();
   document.addEventListener('keydown', onKeyDown);
 }
@@ -386,6 +426,7 @@ document.getElementById('next-drill-btn').addEventListener('click', () => {
 function completeLevel() {
   const level = LEVELS[state.currentLevelIndex];
   const stats = level.lastStats;
+  const firstTime = state.currentLevelIndex >= state.progress.unlockedIndex;
   const prevBest = state.progress.bestScores[level.id];
   if (!prevBest || stats.wpm > prevBest.wpm) {
     state.progress.bestScores[level.id] = { wpm: stats.wpm, accuracy: stats.accuracy };
@@ -402,12 +443,30 @@ function completeLevel() {
     <p>WPM: <strong>${stats.wpm}</strong></p>
     <p>Accuracy: <strong>${stats.accuracy}%</strong></p>
   `;
-  sfx.honk();
   launchConfetti(140, 2200);
   showOverlay('overlay-level-complete');
+  const { bot, stage, newBot } = rewardFor(state.currentLevelIndex);
+  state.arrivingBot = firstTime ? newBot : null;
+  document.getElementById('level-complete-heading').textContent = 'Transform!';
+  document.getElementById('morph-caption').textContent = `${BOTS[bot].name} unlocked: ${FORMS[stage]}`;
+  document.getElementById('next-level-btn').textContent = state.arrivingBot === null ? 'Next Level' : 'Who is that?';
+  showMorph('morph', bot, stage);
 }
 
-document.getElementById('next-level-btn').addEventListener('click', () => {
+document.getElementById('next-level-btn').addEventListener('click', (e) => {
+  // After a review, the first press introduces the robot that just joined.
+  if (e.detail > 1) return; // the second half of a double-click must not skip the new robot
+  const bot = state.arrivingBot;
+  if (bot !== null && bot !== undefined) {
+    state.arrivingBot = null;
+    document.getElementById('level-complete-heading').textContent = 'New Robot!';
+    document.getElementById('morph-caption').textContent = `${BOTS[bot].name} joins your team!`;
+    e.currentTarget.textContent = 'Next Level';
+    showMorph('morph', bot, 0);
+    sfx.fanfare();
+    launchConfetti(180, 2600);
+    return;
+  }
   hideOverlay('overlay-level-complete');
   const nextIndex = state.currentLevelIndex + 1;
   if (nextIndex < LEVELS.length && nextIndex <= state.progress.unlockedIndex) {
@@ -440,6 +499,8 @@ function triggerFinalCongrats() {
       </li>
     `).join('');
     showOverlay('overlay-congrats');
+    const { bot, stage } = rewardFor(LEVELS.length - 1);
+    showMorph('congrats-bot', bot, stage);
     launchConfetti(220, 3200);
   }, 900);
 }
@@ -459,5 +520,6 @@ document.getElementById('congrats-restart-btn').addEventListener('click', () => 
   if (state.progress.playerName) {
     nameInput.value = state.progress.playerName;
   }
+  document.getElementById('hero-car').src = svgUrl(vehicleSvg(0));
   showScreen('start');
 })();

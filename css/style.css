@@ -1,14 +1,18 @@
 /* index.html loads this file with a ?v= cache-buster; the pre-commit hook in
    .githooks/ bumps it automatically, so edits here don't need a manual bump. */
 :root {
-  --sky-top: #7ec8f2;
-  --sky-bottom: #cdeaff;
-  --road-color: #4a4a52;
-  --accent: #ff7a3d;
-  --accent-dark: #e85f22;
-  --green: #34b357;
-  --card-bg: #ffffff;
-  --text-dark: #263043;
+  --road-color: #2b303d;
+  --accent: #ffb020;
+  --accent-dark: #b86e00;
+  --energy: #5fe8ff;
+  --green: #4be38a;
+  --card-bg: #182238;
+  --card-raised: #24314f;
+  --text-light: #e8f1ff;
+  --text-dark: #101624;
+  --cut: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  --display: 'Orbitron', sans-serif;
+  --body: 'Exo 2', sans-serif;
   font-size: 16px;
 }
 
@@ -17,9 +21,13 @@
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: 'Nunito', sans-serif;
-  color: var(--text-dark);
-  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 55%, #eafce0 100%);
+  font-family: var(--body);
+  color: var(--text-light);
+  /* brushed-metal grid over a night sky */
+  background:
+    repeating-linear-gradient(90deg, rgba(95,232,255,0.06) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(0deg, rgba(95,232,255,0.06) 0 1px, transparent 1px 48px),
+    linear-gradient(180deg, #0a0f1d, #1b2745) fixed;
 }
 
 #app {
@@ -36,7 +44,7 @@ body {
   margin-bottom: 1rem;
 }
 .app-header h1 {
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--display);
   font-size: 1.6rem;
   color: var(--accent-dark);
   margin: 0;
@@ -86,7 +94,7 @@ button:focus-visible { outline: 3px solid var(--text-dark); outline-offset: 3px;
   text-align: center;
   box-shadow: 0 10px 30px rgba(0,0,0,0.12);
 }
-.panel h2 { font-family: 'Fredoka', sans-serif; margin-top: 0; }
+.panel h2 { font-family: var(--display); margin-top: 0; }
 .panel label { display: block; margin: 1.25rem 0 0.4rem; font-weight: 700; text-align: left; }
 .panel input {
   width: 100%;
@@ -99,7 +107,7 @@ button:focus-visible { outline: 3px solid var(--text-dark); outline-offset: 3px;
 .panel input:focus { outline: none; border-color: var(--accent); }
 
 .primary-btn, .secondary-btn {
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--display);
   font-size: 1.05rem;
   border: none;
   border-radius: 0.9rem;
@@ -154,7 +162,7 @@ button:focus-visible { outline: 3px solid var(--text-dark); outline-offset: 3px;
 .finger-reach { stroke: var(--finger); opacity: 0.45; }
 .finger-dot { fill: var(--finger); stroke: #fff; stroke-width: 2; }
 .finger-ripple { fill: none; stroke: var(--finger); stroke-width: 3; opacity: 0; transform-box: fill-box; transform-origin: center; }
-.finger-letter { fill: #fff; font-family: 'Fredoka', sans-serif; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.finger-letter { fill: #fff; font-family: var(--display); font-weight: 700; text-anchor: middle; dominant-baseline: central; }
 .finger-pointer.active .finger-press { animation: tap 1s ease-in-out infinite; }
 .finger-pointer.active .finger-ripple { animation: ripple 1s ease-out infinite; }
 @keyframes tap {
@@ -218,7 +226,7 @@ button:focus-visible { outline: 3px solid var(--text-dark); outline-offset: 3px;
   text-transform: lowercase;
 }
 #game-keyboard { margin-top: 1rem; }
-.intro-coach { min-height: 1.5em; margin: 0; font-family: 'Fredoka', sans-serif; font-size: 1.15rem; }
+.intro-coach { min-height: 1.5em; margin: 0; font-family: var(--display); font-size: 1.15rem; }
 
 @media (max-width: 640px) {
   .keyboard-row { gap: 0.18rem; }
@@ -228,7 +236,7 @@ button:focus-visible { outline: 3px solid var(--text-dark); outline-offset: 3px;
 }
 
 /* Level select */
-#greeting { font-family: 'Fredoka', sans-serif; text-align: center; }
+#greeting { font-family: var(--display); text-align: center; }
 .level-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
@@ -257,7 +265,7 @@ button:focus-visible { outline: 3px solid var(--text-dark); outline-offset: 3px;
 .level-card.next { box-shadow: 0 0 0 4px var(--accent), 0 8px 20px rgba(0,0,0,0.15); }
 .level-next { font-size: 0.8rem; font-weight: 800; color: #b8430f; }
 .level-num {
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--display);
   font-size: 1.3rem;
   color: var(--accent-dark);
 }
@@ -277,7 +285,7 @@ button:focus-visible { outline: 3px solid var(--text-dark); outline-offset: 3px;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--display);
   font-weight: 700;
   margin-bottom: 0.75rem;
 }
@@ -412,7 +420,7 @@ button:focus-visible { outline: 3px solid var(--text-dark); outline-offset: 3px;
   text-align: center;
   box-shadow: 0 20px 50px rgba(0,0,0,0.3);
 }
-.overlay-card h2 { font-family: 'Fredoka', sans-serif; margin-top: 0; }
+.overlay-card h2 { font-family: var(--display); margin-top: 0; }
 .congrats-card { max-width: 560px; }
 .robot-badge {
   width: 110px;
@@ -451,7 +459,7 @@ button:focus-visible { outline: 3px solid var(--text-dark); outline-offset: 3px;
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--display);
   font-size: 1.3rem;
   font-weight: 700;
   background: var(--card-bg);
@@ -497,3 +505,79 @@ button:focus-visible { outline: 3px solid var(--text-dark); outline-offset: 3px;
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Robot theme: cut steel plates, glowing edges ---------- */
+.app-header h1 { color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; font-size: 1.35rem; text-shadow: 0 0 12px rgba(255,176,32,0.5); }
+h2, h3 { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.04em; }
+.panel, .overlay-card, .level-card, .bot-card, .prompt-text, .key-feedback, .primary-btn, .secondary-btn, .stats-bar span:not(span span), .recap-list li {
+  border-radius: 0;
+  clip-path: var(--cut);
+}
+.panel, .overlay-card, .prompt-text, .key-feedback { border-top: 3px solid var(--energy); border-bottom: 3px solid var(--accent); }
+.overlay { background: rgba(5, 8, 16, 0.8); }
+.overlay-card { max-height: calc(100vh - 2rem); overflow-y: auto; }
+.primary-btn, .secondary-btn { text-transform: uppercase; letter-spacing: 0.05em; font-weight: 800; }
+.primary-btn { background: linear-gradient(180deg, #ffd35a, var(--accent)); color: var(--text-dark); box-shadow: inset 0 -5px 0 var(--accent-dark); }
+.primary-btn:hover { box-shadow: inset 0 -3px 0 var(--accent-dark); }
+.secondary-btn { background: var(--card-raised); color: var(--text-light); }
+/* cut corners clip outside outlines, so the focus ring sits inside */
+button:focus-visible { outline: 3px solid var(--energy); outline-offset: -6px; }
+.icon-btn { border-radius: 0; clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 0 25%); background: var(--card-raised); color: var(--energy); }
+.panel input { background: #0d1424; color: var(--text-light); border-color: #3b4c74; border-radius: 0; }
+#intro-message, .recap-list .recap-text { color: #b6c6e6; }
+.intro-reward { color: var(--accent); font-weight: 800; margin: 0.75rem 0 0; }
+.finger-tips li, .level-keys kbd, .recap-list li { background: var(--card-raised); }
+.level-card { color: var(--text-light); border-top: 3px solid var(--energy); }
+.level-card.locked { background: #131a2b; color: #8b9ab8; border-top-color: #34425f; }
+.level-card.locked .level-num, .level-card.locked kbd { color: #8b9ab8; }
+.level-card.final, .level-card.final.locked { background: linear-gradient(135deg, #3d2f10, #241d33); border-top-color: var(--accent); }
+.level-card.next { box-shadow: inset 0 0 0 3px var(--accent); }
+.level-num { color: var(--accent); }
+.level-next { color: var(--accent); }
+.stats-bar span { background: var(--card-raised); }
+.stats-bar span span { background: none; }
+.road { border-radius: 0; border-block-color: #6b7a99; }
+.road-lines { background-image: repeating-linear-gradient(90deg, var(--energy) 0 24px, transparent 24px 48px); }
+.hero-road { border-radius: 0; border-block-color: #6b7a99; }
+.prompt-text { background: #0d1424; }
+.char.pending { color: #7f8fb0; }
+.char.current { color: var(--text-dark); background: var(--accent); }
+.char-newline.pending { color: var(--energy); }
+.key-feedback.incorrect { background: #c62828; }
+
+/* Hangar: the robots collected so far */
+.hangar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; margin-bottom: 1rem; }
+.bot-card { border: none; border-bottom: 3px solid var(--accent); background: var(--card-bg); color: var(--text-light); padding: 0.6rem 0.3rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; font-family: var(--body); }
+.bot-card img { width: 100%; height: 90px; object-fit: contain; }
+.bot-card strong { font-family: var(--display); font-size: 0.85rem; }
+.bot-card span { font-size: 0.75rem; color: var(--energy); }
+.bot-card.unknown { cursor: default; border-bottom-color: #34425f; }
+.bot-card.unknown img { filter: brightness(0) invert(0.25); }
+
+/* The transformation: the car spins away, then robot parts fly into place one by one */
+/* on the road the robot is taller than the car, so it is sized by height and centred */
+.vehicle.is-robot { top: 50%; }
+.vehicle .svg-robot { height: 100px; object-fit: contain; }
+.morph { position: relative; height: 230px; display: flex; align-items: center; justify-content: center; }
+.morph > svg { height: 100%; max-width: 100%; overflow: visible; }
+.morph-car { position: absolute; width: 170px; animation: car-split 0.8s ease-in forwards; }
+.morph-arrive { width: 220px; animation: drive-in 0.7s ease-out both; }
+.part { transform-box: fill-box; transform-origin: center; animation: fly-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; animation-delay: calc(0.6s + var(--order) * 0.12s); }
+.part-new { filter: drop-shadow(0 0 7px #fff); }
+.morph-caption { font-family: var(--display); font-weight: 800; color: var(--accent); margin: 0.5rem 0 0; }
+@keyframes car-split {
+  0% { transform: none; opacity: 1; }
+  60% { transform: rotate(200deg) scale(1.2); opacity: 1; }
+  100% { transform: rotate(360deg) scale(0.1); opacity: 0; }
+}
+@keyframes fly-in {
+  from { transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(0.3); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes drive-in { from { transform: translateX(-260px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (max-width: 520px) {
+  .hangar { grid-template-columns: repeat(2, 1fr); }
+  .app-header h1 { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .part { animation-delay: 0s !important; } }

@@ -49,6 +49,7 @@ const LEVELS = [
   {
     id: 'l5',
     title: 'Beginner Review 1',
+    isReview: true,
     keys: ['Review'],
     drills: [
       'jf ur ei cg jf ur ei cg',
@@ -104,6 +105,7 @@ const LEVELS = [
   {
     id: 'l10',
     title: 'Beginner Review 2',
+    isReview: true,
     keys: ['Review'],
     drills: [
       'the cab, the boat, and the home.',
@@ -148,6 +150,7 @@ const LEVELS = [
   {
     id: 'l14',
     title: 'Beginner Wrap-up',
+    isReview: true,
     keys: ['All Keys'],
     drills: [
       'the quick fox can jump. a lazy dog will nap.',

@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Chikku Car Typing — a browser-based typing tutor for a kid learning to type. A car drives along a road as the
 player types a drill's text correctly; a wrong keystroke makes the car brake (visual shake + red glow) and blocks
-progress until the correct character is typed. Finishing every level transforms the car into a bumblebee and shows
+progress until the correct character is typed. Every finished level transforms it into a new robot form, and finishing them all shows
 a congratulations screen recapping the final lesson from every key set.
 
 Plain HTML/CSS/JS, no framework, no build step, no dependencies — designed to be served as-is from GitHub Pages
@@ -75,12 +75,14 @@ These JS files, loaded in this order from `index.html`, each with a distinct res
 - **Level progression**: drills within a level advance via the drill-complete overlay's "Next Drill"/"Finish
   Level" button. Finishing a level's last drill calls `completeLevel()`, which unlocks the next level in
   `state.progress.unlockedIndex` and persists a best score. Finishing the *last level in `LEVELS`* instead calls
-  `triggerFinalCongrats()` — this is the only place the car becomes a bee (`.is-robot` on `#vehicle`) and the recap
+  `triggerFinalCongrats()` — this is the only place the road car turns into a robot (`.is-robot` on `#vehicle`) and the recap
   list is built directly from each level's final drill string.
 
-- **Vehicle markup**: `#vehicle` contains both `img/car.svg` and `img/robot.svg` at all times; CSS
-  (`.vehicle.is-robot .svg-car`/`.svg-robot`) controls which is visible. There's no swapping in JS beyond
-  toggling classes.
+- **Robots**: `js/transformers.js` draws every vehicle and robot as SVG strings (original characters, not
+  franchise ones). `rewardFor(levelIndex)` says which robot and form a level unlocks; levels marked `isReview`
+  in `lessons-data.js` bring in the next robot, so keep at most five levels per robot and one `BOTS` entry per
+  group. `earnedStage()` derives the hangar from `unlockedIndex`, so nothing extra is saved. `#vehicle` holds a
+  car and a robot `<img>`; CSS (`.vehicle.is-robot`) picks which is visible.
 
 ## Deployment
 
