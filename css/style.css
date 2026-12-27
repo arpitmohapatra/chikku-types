@@ -122,54 +122,49 @@ button:focus-visible { outline: 3px solid var(--text-dark); outline-offset: 3px;
   flex-direction: column;
   align-items: center;
   gap: 0.35rem;
-  margin: 1.2rem 0 7rem;
+  margin: 1.2rem 0 3.5rem;
   user-select: none;
 }
 .keyboard-hands {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   pointer-events: none;
   z-index: 5;
 }
-/* Two fixed-pose hand illustrations resting over the home row (see buildHandsOverlay in
-   app.js). Each hand is always in the same spot; only its fingertip marker(s) light up.
-   Width/height below are just a pre-JS fallback — app.js sets both inline, scaled so the
-   artwork's own finger spacing matches this keyboard's actual measured key pitch. */
-.hand-figure {
-  position: absolute;
-  width: 14.5rem;
-  height: 14.5rem;
-  pointer-events: none;
-  transition: left 0.18s ease, top 0.18s ease;
+/* Hands drawn by js/hands.js. Opacity sits on the whole layer so overlapping strokes don't darken. */
+.hand { opacity: 0.38; }
+.hand.busy { opacity: 0.55; }
+.hand-finger, .finger-reach { stroke-linecap: round; fill: none; }
+.hand-palm { stroke-linejoin: round; }
+.hand-outline { stroke: #b9774a; fill: #b9774a; }
+.hand-skin { stroke: #f6cfa8; fill: #f6cfa8; }
+
+/* One colour per finger, shared by keys, fingertips and lesson tips. White text passes on each. */
+.finger-pinky { --finger: #9333ea; }
+.finger-ring { --finger: #0369a1; }
+.finger-middle { --finger: #047857; }
+.finger-index { --finger: #c2410c; }
+.finger-thumb { --finger: #475569; }
+
+.finger-pointer { opacity: 0; transition: opacity 0.12s ease; }
+.finger-pointer.active { opacity: 1; }
+.finger-reach { stroke: var(--finger); opacity: 0.45; }
+.finger-dot { fill: var(--finger); stroke: #fff; stroke-width: 2; }
+.finger-ripple { fill: none; stroke: var(--finger); stroke-width: 3; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.finger-letter { fill: #fff; font-family: 'Fredoka', sans-serif; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.finger-pointer.active .finger-press { animation: tap 1s ease-in-out infinite; }
+.finger-pointer.active .finger-ripple { animation: ripple 1s ease-out infinite; }
+@keyframes tap {
+  0%, 35%, 100% { transform: translateY(-4px); }
+  55%, 70% { transform: translateY(1px); }
 }
-.hand-figure.active-hand .hand-art { opacity: 0.55; }
-.hand-right { transform: scaleX(-1); }
-.hand-art {
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: 0.32;
-  transition: opacity 0.2s ease;
-}
-.finger-tip-marker {
-  position: absolute;
-  width: 1.05rem;
-  height: 1.05rem;
-  border-radius: 50%;
-  background: #3a8bff;
-  box-shadow: 0 0 10px rgba(58,139,255,0.9);
-  transform: translate(-50%, -50%) scale(0);
-  opacity: 0;
-  transition: transform 0.15s ease, opacity 0.15s ease;
-}
-.finger-tip-marker.active {
-  transform: translate(-50%, -55%) scale(1);
-  opacity: 1;
-  animation: finger-glow 0.9s ease-in-out infinite;
-}
-@keyframes finger-glow {
-  0%, 100% { box-shadow: 0 0 10px rgba(58,139,255,0.8); }
-  50% { box-shadow: 0 0 18px rgba(58,139,255,1); }
+@keyframes ripple {
+  0%, 50% { opacity: 0; transform: scale(1); }
+  56% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(2.2); }
 }
 .keyboard-row { display: flex; gap: 0.35rem; }
 .vkey {
@@ -191,17 +186,12 @@ button:focus-visible { outline: 3px solid var(--text-dark); outline-offset: 3px;
 }
 .vkey.wide { min-width: 4.5rem; }
 .vkey.spacebar { min-width: 14rem; }
+.vkey[class*="finger-"] { border-bottom: 4px solid var(--finger); }
 .vkey.active {
-  background: #3a8bff;
-  border-color: #2a6fd6;
+  background: var(--finger, #475569);
+  border-color: var(--finger, #475569);
   color: #fff;
-  transform: translateY(-2px) scale(1.08);
-  box-shadow: 0 4px 10px rgba(58,139,255,0.5);
-  animation: key-glow 0.9s ease-in-out infinite;
-}
-@keyframes key-glow {
-  0%, 100% { box-shadow: 0 4px 10px rgba(58,139,255,0.5); }
-  50% { box-shadow: 0 4px 18px rgba(58,139,255,0.9); }
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--finger, #475569) 30%, transparent);
 }
 .finger-tips {
   list-style: none;
@@ -220,7 +210,7 @@ button:focus-visible { outline: 3px solid var(--text-dark); outline-offset: 3px;
   font-weight: 700;
 }
 .finger-tips li kbd {
-  background: #3a8bff;
+  background: var(--finger, #475569);
   color: #fff;
   border-radius: 0.3rem;
   padding: 0.1rem 0.4rem;
@@ -228,14 +218,13 @@ button:focus-visible { outline: 3px solid var(--text-dark); outline-offset: 3px;
   text-transform: lowercase;
 }
 #game-keyboard { margin-top: 1rem; }
+.intro-coach { min-height: 1.5em; margin: 0; font-family: 'Fredoka', sans-serif; font-size: 1.15rem; }
 
 @media (max-width: 640px) {
   .keyboard-row { gap: 0.18rem; }
   .vkey { min-width: 1.4rem; height: 1.7rem; padding: 0 0.15rem; font-size: 0.65rem; white-space: nowrap; }
   .vkey.wide { min-width: 2.5rem; }
   .vkey.spacebar { min-width: 8rem; }
-  .hand-figure { width: 11rem; height: 11rem; }
-  .finger-tip-marker { width: 0.75rem; height: 0.75rem; }
 }
 
 /* Level select */
@@ -300,11 +289,12 @@ button:focus-visible { outline: 3px solid var(--text-dark); outline-offset: 3px;
 .track { margin-bottom: 0.9rem; }
 .road {
   position: relative;
-  height: 190px;
+  height: 160px;
   background: var(--road-color);
+  border-block: 10px solid #5fae4a;
   border-radius: 0.9rem;
   overflow: hidden;
-  box-shadow: inset 0 0 0 4px #333, 0 6px 14px rgba(0,0,0,0.2);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.2);
 }
 .road-lines {
   position: absolute;
@@ -316,38 +306,29 @@ button:focus-visible { outline: 3px solid var(--text-dark); outline-offset: 3px;
   background-image: repeating-linear-gradient(90deg, #ffd54a 0 24px, transparent 24px 48px);
   opacity: 0.8;
 }
-.finish-flag {
+.finish-line {
   position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 3rem;
-  z-index: 1;
-  color: #fff;
-  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5));
+  right: 14px;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  background: repeating-conic-gradient(#fff 0 25%, #222 0 50%) 0 0 / 16px 16px;
 }
+/* The car drives in the near lane, sized to fit inside it. */
 .vehicle {
   position: absolute;
   left: 10px;
-  top: 50%;
-  width: 150px;
+  top: 74%;
+  width: 128px;
+  z-index: 1;
   transform: translate(var(--car-x, 0px), -50%);
   transition: transform 0.16s ease-out;
   will-change: transform;
 }
-.vehicle .svg-car, .vehicle .svg-robot { width: 150px; display: block; }
+.vehicle .svg-car, .vehicle .svg-robot { width: 100%; display: block; }
 .vehicle .svg-robot { display: none; }
 .vehicle.is-robot .svg-car { display: none; }
 .vehicle.is-robot .svg-robot { display: block; }
-
-.vehicle-sheen {
-  animation: sheen-breathe 3.2s ease-in-out infinite;
-  transform-origin: center;
-}
-@keyframes sheen-breathe {
-  0%, 100% { opacity: 0.2; }
-  50% { opacity: 0.45; }
-}
 
 .vehicle.brake .svg-car {
   animation: brake-shake 0.25s ease;
@@ -370,6 +351,20 @@ button:focus-visible { outline: 3px solid var(--text-dark); outline-offset: 3px;
   70% { transform: translate(var(--car-x, 0px), -50%) rotate(360deg) scale(1.3); }
   100% { transform: translate(var(--car-x, 0px), -50%) rotate(360deg) scale(1); }
 }
+
+/* Start screen: the car idling on a short stretch of road */
+.hero-road {
+  height: 96px;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.9rem;
+  border-block: 8px solid #5fae4a;
+  background: var(--road-color);
+}
+.hero-road img { width: 140px; animation: idle 1.6s ease-in-out infinite; }
+@keyframes idle { 50% { transform: translateX(8px); } }
 
 .prompt-text {
   background: var(--card-bg);
@@ -447,29 +442,27 @@ button:focus-visible { outline: 3px solid var(--text-dark); outline-offset: 3px;
   margin-top: 0.2rem;
 }
 
-/* Key feedback strip */
+/* Coach line: next key and finger, turns red on a mistake */
 .key-feedback {
   margin-top: 0.75rem;
-  height: 52px;
+  min-height: 52px;
+  padding: 0.4rem 0.9rem;
   display: flex;
   align-items: center;
   justify-content: center;
+  text-align: center;
   font-family: 'Fredoka', sans-serif;
-  font-size: 1.7rem;
+  font-size: 1.3rem;
   font-weight: 700;
-  color: #fff;
-  background: #9aa4b2;
+  background: var(--card-bg);
   border-radius: 0.9rem;
-  transition: background-color 0.15s ease;
-  user-select: none;
   box-shadow: 0 4px 10px rgba(0,0,0,0.1);
 }
-.key-feedback.correct { background: var(--green); }
-.key-feedback.incorrect { background: #e13b3b; }
+.key-feedback.incorrect { background: #c62828; color: #fff; }
 .key-feedback.pop { animation: key-pop 0.18s ease; }
 @keyframes key-pop {
-  0% { transform: scale(0.7); }
-  60% { transform: scale(1.15); }
+  0% { transform: scale(0.96); }
+  60% { transform: scale(1.02); }
   100% { transform: scale(1); }
 }
 
@@ -490,8 +483,8 @@ button:focus-visible { outline: 3px solid var(--text-dark); outline-offset: 3px;
   .stats-bar { gap: 0.4rem; font-size: 0.85rem; }
   .prompt-text { font-size: 1.2rem; padding: 1rem; }
   .road { height: 130px; }
-  .vehicle, .vehicle .svg-car, .vehicle .svg-robot { width: 100px; }
-  .key-feedback { font-size: 1.5rem; height: 52px; }
+  .vehicle { width: 100px; }
+  .key-feedback { font-size: 1rem; }
 }
 
 /* Collapse every animation/transition to near-instant for motion-sensitive players —

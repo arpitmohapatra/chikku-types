@@ -18,7 +18,7 @@ function element(tag) {
 }
 
 function loadApp() {
-  const files = ['lessons-data', 'keyboard-data', 'icons-data', 'game', 'app'];
+  const files = ['lessons-data', 'keyboard-data', 'hands', 'icons-data', 'game', 'app'];
   const src = files.map(f => fs.readFileSync(path.join(__dirname, `../js/${f}.js`), 'utf8')).join('\n');
   const byId = new Map();
   const document = {
@@ -27,6 +27,7 @@ function loadApp() {
       return byId.get(id);
     },
     createElement: element,
+    createElementNS: (_, tag) => element(tag),
     createDocumentFragment: () => element('fragment'),
     querySelector: () => element('div'),
     querySelectorAll: () => [],

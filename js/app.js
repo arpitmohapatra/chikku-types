@@ -102,7 +102,11 @@ function buildKeyboard(container) {
       keyEl.className = 'vkey' + (label === 'Space' ? ' spacebar' : label === 'Enter' ? ' wide' : '');
       keyEl.textContent = KEY_DISPLAY[label] || label;
       const char = charFromKeyLabel(label);
-      if (char !== null) map.set(char, keyEl);
+      if (char !== null) {
+        map.set(char, keyEl);
+        const finger = FINGER_LABELS[char];
+        if (finger) keyEl.className += ` finger-${finger.split(' ')[1]}`;
+      }
       rowEl.appendChild(keyEl);
     });
     container.appendChild(rowEl);
@@ -110,130 +114,39 @@ function buildKeyboard(container) {
   return map;
 }
 
-// Builds two hand illustrations (img/hand.svg, mirrored for the left hand — see
-// FINGER_TIP_FRACTIONS comment in keyboard-data.js) resting in a natural, fixed pose over
-// the home row of a rendered keyboard. The hands never relocate; layout(chars) only
-// toggles a glowing marker at the fixed fingertip position of whichever finger(s) are
-// responsible for `chars` (plus a subtle whole-hand emphasis), so the right finger is
-// always pointed out even for keys far from the home row.
-// Home keys in pinky->ring->middle->index order for each hand, used both to anchor the
-// hand figure and to measure this keyboard's actual key pitch (see reposition() below).
-const HAND_SIDES = [
-  { side: 'left', homeChars: ['a', 's', 'd', 'f'], mirrored: false },
-  { side: 'right', homeChars: [';', 'l', 'k', 'j'], mirrored: true },
-];
-const FINGER_ROLES = ['pinky', 'ring', 'middle', 'index', 'thumb'];
-
-// Average fractional gap (of the hand artwork's own width) between consecutive fingertips
-// pinky->ring->ring->middle->middle->index, i.e. per-key-pitch spacing in the artwork's own
-// coordinate space. The artwork's real finger spacing isn't perfectly uniform, but this
-// average is what we scale the whole hand by so it matches the keyboard's key pitch —
-// see reposition().
-const HAND_FINGER_PITCH_FRAC = (FINGER_TIP_FRACTIONS.index.x - FINGER_TIP_FRACTIONS.pinky.x) / 3;
-
-function buildHandsOverlay(container, keyMap) {
-  const overlay = document.createElement('div');
-  overlay.className = 'keyboard-hands';
-
-  const figures = {};
-  const fingerEls = new Map(); // 'left pinky' -> marker element
-
-  HAND_SIDES.forEach(({ side }) => {
-    const figure = document.createElement('div');
-    figure.className = `hand-figure hand-${side}`;
-
-    const img = document.createElement('img');
-    img.className = 'hand-art';
-    img.src = 'img/hand.svg';
-    img.alt = '';
-    figure.appendChild(img);
-
-    FINGER_ROLES.forEach(role => {
-      const frac = FINGER_TIP_FRACTIONS[role];
-      const marker = document.createElement('div');
-      marker.className = 'finger-tip-marker';
-      marker.style.left = `${frac.x * 100}%`;
-      marker.style.top = `${frac.y * 100}%`;
-      figure.appendChild(marker);
-      fingerEls.set(`${side} ${role}`, marker);
-    });
-
-    overlay.appendChild(figure);
-    figures[side] = figure;
-  });
-
-  container.appendChild(overlay);
-
-  // Sizes + anchors each hand figure so ALL FOUR resting fingers (not just one) line up
-  // with their real home keys: the hand artwork's own finger spacing is scaled to match
-  // this keyboard's actual measured key pitch (pinky-key to index-key distance / 3), then
-  // the figure is positioned so its middle-fingertip marker sits at the top edge of the
-  // middle-finger home key. Recomputed on resize (key pixel sizes change), never in
-  // response to which key is active.
-  function reposition() {
-    HAND_SIDES.forEach(({ side, homeChars, mirrored }) => {
-      const figure = figures[side];
-      const [pinkyKey, , , indexKey] = homeChars.map(c => keyMap.get(c));
-      const middleKey = keyMap.get(homeChars[2]);
-      if (!pinkyKey || !indexKey || !middleKey) return;
-      const kb = container.getBoundingClientRect();
-      const pinkyR = pinkyKey.getBoundingClientRect();
-      const indexR = indexKey.getBoundingClientRect();
-      const keyPitchPx = Math.abs((indexR.left + indexR.width / 2) - (pinkyR.left + pinkyR.width / 2)) / 3;
-      if (!keyPitchPx) return; // keyboard not visible/laid out yet
-
-      const size = keyPitchPx / HAND_FINGER_PITCH_FRAC;
-      figure.style.width = `${size}px`;
-      figure.style.height = `${size}px`;
-
-      const kr = middleKey.getBoundingClientRect();
-      const midFrac = FINGER_TIP_FRACTIONS.middle;
-      // The right hand is mirrored (CSS scaleX(-1)), so a marker drawn at local fraction
-      // `f` from the figure's left edge actually renders on-screen at `1 - f` — account
-      // for that here so the middle-fingertip marker lands exactly on its home key.
-      const screenFracX = mirrored ? 1 - midFrac.x : midFrac.x;
-      const keyCenterX = kr.left - kb.left + kr.width / 2;
-      const keyTopY = kr.top - kb.top;
-      figure.style.left = `${keyCenterX - screenFracX * size}px`;
-      figure.style.top = `${keyTopY - midFrac.y * size - size * 0.05}px`;
-    });
-  }
-
-  function layout(activeChars) {
-    reposition();
-
-    const activeFingerNames = new Set();
-    activeChars.forEach(c => {
-      const fname = FINGER_LABELS[c];
-      if (fname) activeFingerNames.add(fname);
-    });
-
-    fingerEls.forEach((el, name) => el.classList.toggle('active', activeFingerNames.has(name)));
-    HAND_SIDES.forEach(({ side }) => {
-      const hasActive = [...activeFingerNames].some(name => name.startsWith(side));
-      figures[side].classList.toggle('active-hand', hasActive);
-    });
-  }
-
-  layout([]);
-  return { layout };
-}
-
+// Lights up the keys and moves the drawn hands (js/hands.js) onto them.
 function setActiveKeys(map, handsCtrl, chars, rememberKey) {
   map.forEach(el => el.classList.remove('active'));
   chars.forEach(c => { const el = map.get(c); if (el) el.classList.add('active'); });
-  handsCtrl.layout(chars);
+  handsCtrl.show(chars);
   if (rememberKey) state[rememberKey] = chars;
 }
 
 const gameKeyboardMap = buildKeyboard(document.getElementById('game-keyboard'));
-const gameHands = buildHandsOverlay(document.getElementById('game-keyboard'), gameKeyboardMap);
+const gameHands = createHands(document.getElementById('game-keyboard'), gameKeyboardMap);
 const introKeyboardMap = buildKeyboard(document.getElementById('intro-keyboard'));
-const introHands = buildHandsOverlay(document.getElementById('intro-keyboard'), introKeyboardMap);
+const introHands = createHands(document.getElementById('intro-keyboard'), introKeyboardMap);
 window.addEventListener('resize', () => {
-  gameHands.layout(state.gameActiveChars || []);
-  introHands.layout(state.introActiveChars || []);
+  gameHands.show(state.gameActiveChars || [], false);
+  introHands.show(state.introActiveChars || [], false);
 });
+
+// Before a lesson, the hands press each new key in turn so the player can copy the movement.
+function stopDemo() {
+  clearInterval(state.demoTimer);
+}
+function startDemo(chars) {
+  stopDemo();
+  let i = 0;
+  const step = () => {
+    const char = chars[i % chars.length];
+    setActiveKeys(introKeyboardMap, introHands, [char], 'introActiveChars');
+    document.getElementById('intro-coach').textContent = coachText(char);
+    i += 1;
+  };
+  step();
+  if (chars.length > 1) state.demoTimer = setInterval(step, 1500);
+}
 
 // ---------- Screen management ----------
 function showScreen(name) {
@@ -303,16 +216,20 @@ function enterLessonIntro(levelIndex) {
     ? "New keys for this lesson — get your fingers ready:"
     : "No new keys this time — let's review everything you've learned so far!";
   document.getElementById('intro-finger-tips').innerHTML = newChars
-    .map(c => `<li><kbd>${displayChar(c)}</kbd>${FINGER_LABELS[c] || ''}</li>`)
+    .map(c => `<li class="finger-${(FINGER_LABELS[c] || '').split(' ')[1]}"><kbd>${displayChar(c)}</kbd>${FINGER_LABELS[c] || ''}</li>`)
     .join('');
   showScreen('lesson-intro'); // must run before layout — hands measure key positions via getBoundingClientRect
-  setActiveKeys(introKeyboardMap, introHands, newChars, 'introActiveChars');
+  document.getElementById('intro-coach').textContent = '';
+  if (newChars.length) startDemo(newChars);
+  else { stopDemo(); setActiveKeys(introKeyboardMap, introHands, [], 'introActiveChars'); }
 }
 
 document.getElementById('intro-start-btn').addEventListener('click', () => {
+  stopDemo();
   beginDrills(state.pendingLevelIndex);
 });
 document.getElementById('intro-back-to-levels').addEventListener('click', () => {
+  stopDemo();
   renderLevelSelect();
   showScreen('levels');
 });
@@ -326,7 +243,7 @@ const statLevel = document.getElementById('stat-level');
 const statWpm = document.getElementById('stat-wpm');
 const statAccuracy = document.getElementById('stat-accuracy');
 
-const FINISH_MARGIN_PX = 56; // keeps the car from driving under the finish flag
+const FINISH_MARGIN_PX = 43; // stops the car with its nose on the finish line
 
 // translateX(%) is relative to the vehicle's OWN width, not the road, so it
 // under/overshoots the road — compute the real pixel travel distance instead.
@@ -344,12 +261,15 @@ function displayChar(char) {
   return char;
 }
 
-function showKeyFeedback(char, isCorrect) {
-  if (!char) return;
-  keyFeedbackEl.textContent = displayChar(char);
-  keyFeedbackEl.classList.remove('correct', 'incorrect', 'pop');
+// The coach line under the prompt: which key comes next, and which finger presses it.
+function showCoach(nextChar, wrongChar) {
+  if (nextChar === undefined) return;
+  const wrong = wrongChar ? `Oops, that was ${displayChar(wrongChar)}. ` : '';
+  keyFeedbackEl.textContent = wrong + coachText(nextChar);
+  keyFeedbackEl.classList.remove('incorrect', 'pop');
+  if (!wrongChar) return;
   void keyFeedbackEl.offsetWidth; // restart the pop animation
-  keyFeedbackEl.classList.add(isCorrect ? 'correct' : 'incorrect', 'pop');
+  keyFeedbackEl.classList.add('incorrect', 'pop');
 }
 
 function beginDrills(levelIndex) {
@@ -373,8 +293,7 @@ function loadDrill() {
   statAccuracy.textContent = '100%';
   updateVehiclePosition(0);
   vehicleEl.classList.remove('brake');
-  keyFeedbackEl.textContent = ' ';
-  keyFeedbackEl.className = 'key-feedback';
+  showCoach(text[0]);
   renderPromptChars(text, 0);
   setActiveKeys(gameKeyboardMap, gameHands, text.length ? [text[0]] : [], 'gameActiveChars');
 }
@@ -399,8 +318,8 @@ function renderProgress(stats) {
   updateVehiclePosition(stats.progress);
   statWpm.textContent = `${stats.wpm} WPM`;
   statAccuracy.textContent = `${stats.accuracy}%`;
-  showKeyFeedback(stats.lastChar, true);
   const nextChar = state.engine.targetText[stats.index];
+  showCoach(nextChar);
   setActiveKeys(gameKeyboardMap, gameHands, nextChar !== undefined ? [nextChar] : [], 'gameActiveChars');
   sfx.key();
 }
@@ -415,7 +334,7 @@ function renderError(stats) {
   }
   clearTimeout(state.brakeTimeout);
   state.brakeTimeout = setTimeout(() => vehicleEl.classList.remove('brake'), 250);
-  showKeyFeedback(stats.lastChar, false);
+  showCoach(state.engine.targetText[state.engine.index], stats.lastChar);
   setActiveKeys(gameKeyboardMap, gameHands, [state.engine.targetText[state.engine.index]], 'gameActiveChars');
   sfx.error();
 }

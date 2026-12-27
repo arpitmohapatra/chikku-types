@@ -30,12 +30,12 @@ real (or headless) browser and watch the car/road/prompt respond to keystrokes �
 Playwright-based headless-browser driving pattern if `chromium-cli` isn't available in the environment. Key things
 to check after any change to typing logic: correct keystrokes advance the car and prompt highlighting; a wrong
 keystroke adds `.brake` to `#vehicle` and does **not** advance `state.engine.index`; finishing the last drill of a
-level unlocks the next level in `localStorage`; finishing the final level flips `#vehicle` to `.is-bee` and shows
+level unlocks the next level in `localStorage`; finishing the final level flips `#vehicle` to `.is-robot` and shows
 `#overlay-congrats`.
 
 ## Architecture
 
-Three JS files, loaded in this order from `index.html`, each with a distinct responsibility:
+These JS files, loaded in this order from `index.html`, each with a distinct responsibility:
 
 - **`js/lessons-data.js`** — pure data. `LEVELS` is an ordered array of levels; each has `id`, `title`, `keys`
   (badges shown on the level card), and `drills` (an array of plain strings to type, in order). **Cumulative key
@@ -44,6 +44,10 @@ Three JS files, loaded in this order from `index.html`, each with a distinct res
   early home-row drill). The **last** drill in each level's `drills` array doubles as that level's "final lesson" —
   it's what gets shown in the end-game congratulations recap, so keep it a complete, presentable phrase/sentence
   rather than a raw drill pattern.
+
+- **`js/hands.js`** — the drawn hands over the on-screen keyboard. `handPose(keys, chars)` is pure geometry
+  (which finger goes where); `createHands()` renders it as SVG and glides between poses. `coachText(char)` builds
+  the "Press F with your left index finger" line. Loaded after `keyboard-data.js`, which holds the finger chart.
 
 - **`js/game.js`** — `TypingEngine`, a small class with zero DOM/UI knowledge. Constructed with a target string and
   `{onProgress, onError, onComplete}` callbacks; fed one character at a time via `handleChar(char)`. It owns typed
@@ -71,11 +75,11 @@ Three JS files, loaded in this order from `index.html`, each with a distinct res
 - **Level progression**: drills within a level advance via the drill-complete overlay's "Next Drill"/"Finish
   Level" button. Finishing a level's last drill calls `completeLevel()`, which unlocks the next level in
   `state.progress.unlockedIndex` and persists a best score. Finishing the *last level in `LEVELS`* instead calls
-  `triggerFinalCongrats()` — this is the only place the car becomes a bee (`.is-bee` on `#vehicle`) and the recap
+  `triggerFinalCongrats()` — this is the only place the car becomes a bee (`.is-robot` on `#vehicle`) and the recap
   list is built directly from each level's final drill string.
 
-- **Vehicle markup**: `#vehicle` contains both the car `<svg>` and the bee `<svg>` at all times; CSS
-  (`.vehicle.is-bee .svg-car`/`.svg-bee`) controls which is visible. There's no dynamic SVG swapping in JS beyond
+- **Vehicle markup**: `#vehicle` contains both `img/car.svg` and `img/robot.svg` at all times; CSS
+  (`.vehicle.is-robot .svg-car`/`.svg-robot`) controls which is visible. There's no swapping in JS beyond
   toggling classes.
 
 ## Deployment

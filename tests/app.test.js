@@ -20,7 +20,7 @@ function stub() {
 }
 
 function loadApp() {
-  const files = ['lessons-data', 'keyboard-data', 'icons-data', 'game', 'app'];
+  const files = ['lessons-data', 'keyboard-data', 'hands', 'icons-data', 'game', 'app'];
   const src = files.map(f => fs.readFileSync(path.join(__dirname, `../js/${f}.js`), 'utf8')).join('\n');
   return vm.runInNewContext(`${src}\n({ state, onKeyDown });`, {
     document: stub(), window: stub(), localStorage: { getItem: () => null, setItem() {} },
