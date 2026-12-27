@@ -24,7 +24,8 @@ python3 -m http.server 8000
 Opening `index.html` directly via `file://` also mostly works, but always test over `http://` before treating a
 change as verified — some browsers restrict script/module behavior on `file://`.
 
-There is no build, lint, or automated test command in this repo. To verify a change actually works, drive it in a
+There is no build or lint command. Run the unit tests in `tests/` with `node --test` (no dependencies). They don't
+cover rendering, so to verify a change actually works, also drive it in a
 real (or headless) browser and watch the car/road/prompt respond to keystrokes — see the `/run` skill for a
 Playwright-based headless-browser driving pattern if `chromium-cli` isn't available in the environment. Key things
 to check after any change to typing logic: correct keystrokes advance the car and prompt highlighting; a wrong

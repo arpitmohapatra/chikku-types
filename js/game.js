@@ -38,7 +38,7 @@ class TypingEngine {
 
   getStats() {
     const elapsedMs = this.startTime ? (this.endTime || performance.now()) - this.startTime : 0;
-    const minutes = Math.max(elapsedMs / 60000, 1 / 60000); // avoid divide-by-zero on first keystroke
+    const minutes = Math.max(elapsedMs, 1000) / 60000; // 1s floor: early keystrokes would otherwise read as thousands of WPM
     const wpm = Math.round((this.correctCount / 5) / minutes);
     const totalKeystrokes = this.correctCount + this.errorCount;
     const accuracy = totalKeystrokes === 0 ? 100 : Math.round((this.correctCount / totalKeystrokes) * 100);
