@@ -271,13 +271,15 @@ function renderLevelSelect() {
     const locked = i > state.progress.unlockedIndex;
     const best = state.progress.bestScores[level.id];
     const card = document.createElement('button');
-    card.className = 'level-card' + (locked ? ' locked' : '') + (level.isFinal ? ' final' : '');
+    const next = i === state.progress.unlockedIndex && !best;
+    card.className = 'level-card' + (locked ? ' locked' : '') + (next ? ' next' : '') + (level.isFinal ? ' final' : '');
     card.disabled = locked;
     card.innerHTML = `
       <span class="level-num">${level.isFinal ? ICONS.bot : i + 1}</span>
       <span class="level-title">${level.title}</span>
       <span class="level-keys">${level.keys.map(k => `<kbd>${k}</kbd>`).join(' ')}</span>
       ${best ? `<span class="level-best">Best: ${best.wpm} WPM · ${best.accuracy}%</span>` : ''}
+      ${next ? '<span class="level-next">Play next</span>' : ''}
       ${locked ? `<span class="level-lock">${ICONS.lock}</span>` : ''}
     `;
     if (!locked) card.addEventListener('click', () => enterLessonIntro(i));
@@ -384,8 +386,10 @@ function renderPromptChars(text, currentIndex) {
     const span = document.createElement('span');
     span.textContent = displayChar(text[i]);
     span.className = i < currentIndex ? 'char correct' : i === currentIndex ? 'char current' : 'char pending';
+    if (text[i] === ' ') span.classList.add('char-space');
     if (text[i] === '\n') span.classList.add('char-newline');
     frag.appendChild(span);
+    if (text[i] === ' ') frag.appendChild(document.createElement('wbr'));
   }
   promptEl.appendChild(frag);
 }
